@@ -4,7 +4,7 @@ import { EventsContext } from '../context/EventsContext';
 import { toInputValue } from '../utils/eventHelpers';
 
 // One form for adding and editing. "event" is empty when adding.
-export const EventForm = ({ title, isOpen, onClose, onSubmit, event = {} }) => {
+export const EventForm = ({ title, isOpen, onClose, onSubmit, isSaving = false, event = {} }) => {
     const { categories } = useContext(EventsContext);
     const [categoryIds, setCategoryIds] = useState(event.categoryIds || []);
     const [errorMessage, setErrorMessage] = useState('');
@@ -22,6 +22,16 @@ export const EventForm = ({ title, isOpen, onClose, onSubmit, event = {} }) => {
         const form = new FormData(e.target);
         const startTime = new Date(form.get('startTime')).toISOString();
         const endTime = new Date(form.get('endTime')).toISOString();
+        // trim() removes spaces, so a field with only spaces counts as empty
+        const title = form.get('title').trim();
+        const description = form.get('description').trim();
+        const image = form.get('image').trim();
+        const location = form.get('location').trim();
+
+        if (!title || !description || !image || !location) {
+            setErrorMessage('Fill in every field (spaces only do not count).');
+            return;
+        }
 
         if (categoryIds.length === 0) {
             setErrorMessage('Choose at least one category.');
@@ -34,10 +44,10 @@ export const EventForm = ({ title, isOpen, onClose, onSubmit, event = {} }) => {
 
         setErrorMessage('');
         onSubmit({
-            title: form.get('title'),
-            description: form.get('description'),
-            image: form.get('image'),
-            location: form.get('location'),
+            title,
+            description,
+            image,
+            location,
             startTime,
             endTime,
             categoryIds,
@@ -106,7 +116,9 @@ export const EventForm = ({ title, isOpen, onClose, onSubmit, event = {} }) => {
                                 <Button variant="outline" onClick={onClose}>
                                     Cancel
                                 </Button>
-                                <Button type="submit">Save</Button>
+                                <Button type="submit" loading={isSaving}>
+                                    Save
+                                </Button>
                             </Dialog.Footer>
                         </form>
                     </Dialog.Content>

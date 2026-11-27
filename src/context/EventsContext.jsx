@@ -14,8 +14,13 @@ export const EventsProvider = ({ children }) => {
         try {
             const eventsResponse = await fetch(`${API_URL}/events`);
             const categoriesResponse = await fetch(`${API_URL}/categories`);
-            setEvents(await eventsResponse.json());
-            setCategories(await categoriesResponse.json());
+            if (!eventsResponse.ok || !categoriesResponse.ok) throw new Error('Server error');
+            const eventsData = await eventsResponse.json();
+            const categoriesData = await categoriesResponse.json();
+            // Only update the state when the server really sent two lists
+            if (!Array.isArray(eventsData) || !Array.isArray(categoriesData)) throw new Error('Unexpected data');
+            setEvents(eventsData);
+            setCategories(categoriesData);
             setHasError(false);
         } catch {
             setHasError(true);

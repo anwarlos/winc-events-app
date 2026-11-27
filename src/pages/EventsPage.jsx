@@ -18,7 +18,7 @@ export const EventsPage = () => {
     };
 
     const filteredEvents = events.filter((event) => {
-        const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = event.title.toLowerCase().includes(searchTerm.trim().toLowerCase());
         const matchesCategory =
             selectedCategoryIds.length === 0 || event.categoryIds.some((id) => selectedCategoryIds.includes(id));
         return matchesSearch && matchesCategory;

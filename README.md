@@ -16,4 +16,4 @@ Run JSON Server and the app in two separate terminals. The API runs on http://lo
 
 ## AI usage
 
-Built with help from an AI assistant (Claude). How and where AI was used is reported in the Winc Project Submission Form.
+Built with help from an AI assistant (Claude). How and where AI was used will be reported in the Winc Project Submission Form.

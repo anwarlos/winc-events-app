@@ -21,9 +21,11 @@ import { formatDateTime, getCategoryNames } from '../utils/eventHelpers';
 export const EventPage = () => {
     const { eventId } = useParams();
     const navigate = useNavigate();
-    const { events, categories, isLoading, fetchData } = useContext(EventsContext);
+    const { events, categories, isLoading, hasError, fetchData } = useContext(EventsContext);
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+    // true while a request is busy, so it cannot be sent twice
+    const [isSaving, setIsSaving] = useState(false);
 
     const event = events.find((item) => String(item.id) === eventId);
 
@@ -31,11 +33,17 @@ export const EventPage = () => {
         return <Skeleton h="400px" borderRadius="md" />;
     }
 
+    if (!event && hasError) {
+        return <Text color="red.500">Could not load the event. Is the server running?</Text>;
+    }
+
     if (!event) {
         return <Text>Event not found.</Text>;
     }
 
     const updateEvent = async (changes) => {
+        if (isSaving) return;
+        setIsSaving(true);
         try {
             const response = await fetch(`${API_URL}/events/${event.id}`, {
                 method: 'PATCH',
@@ -49,9 +57,12 @@ export const EventPage = () => {
         } catch {
             toaster.create({ title: 'Could not update the event', type: 'error' });
         }
+        setIsSaving(false);
     };
 
     const deleteEvent = async () => {
+        if (isSaving) return;
+        setIsSaving(true);
         try {
             const response = await fetch(`${API_URL}/events/${event.id}`, { method: 'DELETE' });
             if (!response.ok) throw new Error();
@@ -62,6 +73,7 @@ export const EventPage = () => {
             toaster.create({ title: 'Could not delete the event', type: 'error' });
             setIsDeleteOpen(false);
         }
+        setIsSaving(false);
     };
 
     return (
@@ -97,6 +109,7 @@ export const EventPage = () => {
                 isOpen={isEditOpen}
                 onClose={() => setIsEditOpen(false)}
                 onSubmit={updateEvent}
+                isSaving={isSaving}
             />
 
             <Dialog.Root role="alertdialog" open={isDeleteOpen} onOpenChange={(e) => setIsDeleteOpen(e.open)}>
@@ -114,7 +127,7 @@ export const EventPage = () => {
                                 <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
                                     No, keep it
                                 </Button>
-                                <Button colorPalette="red" onClick={deleteEvent}>
+                                <Button colorPalette="red" onClick={deleteEvent} loading={isSaving}>
                                     Yes, delete
                                 </Button>
                             </Dialog.Footer>

@@ -8,8 +8,12 @@ import { toaster } from './ui/toaster';
 export const Navigation = () => {
     const { fetchData } = useContext(EventsContext);
     const [isFormOpen, setIsFormOpen] = useState(false);
+    // true while the request is busy, so it cannot be sent twice
+    const [isSaving, setIsSaving] = useState(false);
 
     const addEvent = async (newEvent) => {
+        if (isSaving) return;
+        setIsSaving(true);
         try {
             const response = await fetch(`${API_URL}/events`, {
                 method: 'POST',
@@ -23,6 +27,7 @@ export const Navigation = () => {
         } catch {
             toaster.create({ title: 'Could not add the event', type: 'error' });
         }
+        setIsSaving(false);
     };
 
     return (
@@ -45,6 +50,7 @@ export const Navigation = () => {
                 isOpen={isFormOpen}
                 onClose={() => setIsFormOpen(false)}
                 onSubmit={addEvent}
+                isSaving={isSaving}
             />
         </Box>
     );
