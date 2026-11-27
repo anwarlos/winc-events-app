@@ -16,9 +16,4 @@ Run JSON Server and the app in two separate terminals. The API runs on http://lo
 
 ## AI usage
 
-- Official Winc starter: the project setup, `src/components/ui/` and `events.json`.
-- Written with an AI assistant (Claude Code):
-  - new files: `src/context/EventsContext.jsx`, `src/utils/eventHelpers.js`, `src/components/EventForm.jsx`, `src/components/EventCard.jsx` and `src/pages/AboutPage.jsx`;
-  - starter files rewritten: `src/main.jsx`, `src/components/Root.jsx`, `src/components/Navigation.jsx`, `src/pages/EventsPage.jsx` and `src/pages/EventPage.jsx`;
-  - small changes to `index.html` (title) and `eslint.config.js`.
-- The AI also tested the app in the browser.
+Built with help from an AI assistant (Claude). How and where AI was used is reported in the Winc Project Submission Form.
